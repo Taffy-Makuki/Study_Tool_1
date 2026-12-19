@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memorize-it-Easy</title>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <style>
+    :root {
+      /* 浅色护眼模式（与 Do-in-Order 一致的暖米纸护眼配色） */
+      --bg-page: #f4f3ee;
+      --bg-card: #fdfcf8;
+      --bg-card-glass: rgba(253, 252, 248, 0.92);
+      --bg-subtle: #eceae2;
+      --bg-input: #f9f8f3;
+      --text-primary: #262624;
+      --text-secondary: #5c5b55;
+      --text-muted: #8a8880;
+      --border-color: #dedcd2;
+      --border-focus: #3b6e5c;
+      --accent: #2f6b57;
+      --accent-hover: #245544;
+      --accent-soft: #e3efe9;
+      --accent-text: #1f4d3d;
+      --secondary-btn: #e8e6dd;
+      --secondary-btn-hover: #dcd9ce;
+      --success-bg: #e6f4ea;
+      --success-border: #2e8540;
+      --success-text: #1b5e20;
+      --warn-bg: #fef7e0;
+      --warn-border: #d9822b;
+      --warn-text: #9a5b00;
+      --error-bg: #fce8e6;
+      --error-border: #d93025;
+      --error-text: #a50e0e;
+      --answer-pill-bg: #e6f4ea;
+      --answer-pill-text: #137333;
+      --shadow-sm: 0 1px 3px rgba(38, 38, 36, 0.06);
+      --shadow-md: 0 6px 20px rgba(38, 38, 36, 0.07);
+      --toast-bg: #262624;
+      --toast-text: #fdfcf8;
+    }
+
+    [data-theme="dark"] {
+      /* 深色护眼模式（与 Do-in-Order 一致的柔和暗灰绿） */
+      --bg-page: #181c1a;
+      --bg-card: #212624;
+      --bg-card-glass: rgba(33, 38, 36, 0.92);
+      --bg-subtle: #2a302d;
+      --bg-input: #1b201e;
+      --text-primary: #e3e6e1;
+      --text-secondary: #adb5ae;
+      --text-muted: #7b847d;
+      --border-color: #343c38;
+      --border-focus: #68b093;
+      --accent: #4c9679;
+      --accent-hover: #5cab8c;
+      --accent-soft: #253b32;
+      --accent-text: #95d5bc;
+      --secondary-btn: #2d3531;
+      --secondary-btn-hover: #38423d;
+      --success-bg: #1c3526;
+      --success-border: #4caf50;
+      --success-text: #81c784;
+      --warn-bg: #382e17;
+      --warn-border: #f0b429;
+      --warn-text: #ffd666;
+      --error-bg: #3b2021;
+      --error-border: #e57373;
+      --error-text: #ef9a9a;
+      --answer-pill-bg: #1e3b29;
+      --answer-pill-text: #81c784;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.32);
+      --toast-bg: #e3e6e1;
+      --toast-text: #181c1a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      gap: 16px;
+    }
+
+    /* 顶部栏（Do-in-Order 模块化毛玻璃风格） */
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .stat-pill strong {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    /* 语言切换下拉菜单 */
+    .lang-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 152px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 200;
+    }
+
+    .lang-menu.open {
+      display: flex;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .lang-option:hover {
+      background: var(--bg-subtle);
+    }
+
+    .lang-option.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    /* 顶部背诵卡片/标签栏 */
+    .deck-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .deck-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .deck-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      max-width: 220px;
+    }
+
+    .deck-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+
+    .deck-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .deck-tab.active::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .deck-tab-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .deck-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 按钮体系 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-btn);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-btn-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+    }
+
+    /* 左右分栏主区域 */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .workspace.is-reciting {
+      grid-template-columns: 1fr;
+    }
+
+    .workspace.is-reciting #sourcePanel {
+      display: none;
+    }
+
+    .workspace.is-reciting #quizPanel {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .workspace.is-reciting .quiz-content {
+      font-size: 1.08rem;
+      line-height: 2.4;
+      padding: 24px 28px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 540px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-body {
+      flex: 1;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    /* 左侧文本框 */
+    .source-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      resize: none;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      padding: 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.85;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .source-textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(47, 107, 87, 0.14);
+    }
+
+    .source-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .helper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .helper-bar code {
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+
+    /* 右侧填空练习区 */
+    .score-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 15px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.88rem;
+    }
+
+    .score-banner.visible {
+      display: flex;
+    }
+
+    .score-banner.all-pass {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .quiz-content {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 0.98rem;
+      line-height: 2.25;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .quiz-empty {
+      height: 100%;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 10px;
+      padding: 24px;
+    }
+
+    /* 填空横线输入框 */
+    .cloze-slot {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      vertical-align: baseline;
+      margin: 0 3px;
+    }
+
+    .cloze-input {
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--text-muted);
+      padding: 1px 6px 2px;
+      text-align: center;
+      outline: none;
+      border-radius: 4px 4px 0 0;
+      transition: all 0.18s ease;
+      min-width: 72px;
+      max-width: 100%;
+    }
+
+    .cloze-input:focus {
+      border-bottom-color: var(--border-focus);
+      background: var(--accent-soft);
+    }
+
+    .cloze-input.is-correct {
+      background: var(--success-bg);
+      border-bottom-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .cloze-input.is-locked {
+      cursor: not-allowed;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    .cloze-input.is-hint-pass {
+      background: var(--warn-bg);
+      border-bottom-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .cloze-input.is-wrong {
+      background: var(--error-bg);
+      border-bottom-color: var(--error-border);
+      color: var(--error-text);
+      text-decoration: line-through;
+    }
+
+    .peek-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .peek-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      border-color: var(--border-color);
+    }
+
+    .peek-btn.peeked {
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.45;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    /* 轻量级模态框（用于卡片重命名） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .correct-answer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.45;
+      background: var(--answer-pill-bg);
+      color: var(--answer-pill-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    /* 轻量 Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 开场玻璃艺术字自由落体动画 */
+    .intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 22px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .intro-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-title-stage {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      perspective: 800px;
+      user-select: none;
+    }
+
+    .glass-char {
+      display: inline-block;
+      font-size: clamp(2.1rem, 6vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      color: transparent;
+      -webkit-text-stroke: 1.6px rgba(120, 140, 130, 0.55);
+      text-shadow: 0 8px 24px rgba(47, 107, 87, 0.14);
+      opacity: 0;
+      transform: translateY(-56vh) scale(1.08);
+      animation: glassDropBounce 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+      will-change: transform, opacity, color;
+    }
+
+    @keyframes glassDropBounce {
+      0% {
+        opacity: 0;
+        transform: translateY(-56vh) rotate(var(--start-rot, -8deg)) scale(1.08);
+        color: transparent;
+        -webkit-text-stroke: 1.6px rgba(120, 140, 130, 0.5);
+        text-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
+      }
+      18% {
+        opacity: 0.92;
+        color: transparent;
+      }
+      56% {
+        opacity: 1;
+        transform: translateY(6px) rotate(var(--impact-rot, 5deg)) scaleX(1.06) scaleY(0.9);
+        color: var(--bg-page);
+        -webkit-text-stroke: 1.8px var(--accent);
+        text-shadow:
+          0 8px 22px rgba(47, 107, 87, 0.28),
+          0 1px 0 rgba(255, 255, 255, 0.65);
+      }
+      76% {
+        opacity: 1;
+        transform: translateY(-22px) rotate(var(--bounce-rot, -3deg)) scale(0.99);
+        color: var(--bg-page);
+        -webkit-text-stroke: 1.8px var(--accent);
+      }
+      90% {
+        opacity: 1;
+        transform: translateY(3px) rotate(1deg) scale(1.01);
+        color: var(--bg-page);
+        -webkit-text-stroke: 1.8px var(--accent);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+        color: var(--bg-page);
+        -webkit-text-stroke: 1.8px var(--accent);
+        text-shadow:
+          0 10px 26px rgba(47, 107, 87, 0.24),
+          0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+    }
+
+    .intro-sub {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .intro-sub.ready {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-start-btn {
+      padding: 12px 30px;
+      font-size: 1rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(47, 107, 87, 0.26);
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease, background-color 0.18s ease;
+    }
+
+    .intro-start-btn.ready {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* 逐步引导式新手教程 */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 18, 0.56);
+      z-index: 1200;
+      display: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .tour-overlay.open {
+      display: block;
+    }
+
+    .tour-highlight {
+      position: relative;
+      z-index: 1201 !important;
+      box-shadow: 0 0 0 4px var(--accent), 0 0 0 8px rgba(76, 150, 121, 0.28) !important;
+      border-radius: 12px;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .tour-popover {
+      position: fixed;
+      z-index: 1202;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tour-popover.open {
+      display: flex;
+    }
+
+    .tour-step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .tour-step-badge {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tour-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tour-desc {
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .tour-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .tour-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        min-height: 400px;
+      }
+
+      .source-textarea {
+        min-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="introSplash" class="intro-splash" role="dialog" aria-modal="true" aria-label="Memorize-it-Easy">
+    <div id="introTitleStage" class="intro-title-stage" aria-label="Memorize-it-Easy"></div>
+    <div id="introSub" class="intro-sub"></div>
+    <button type="button" id="introStartBtn" class="btn btn-primary intro-start-btn">开始使用</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部导航栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            <path d="M8 7h8"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="brandTitle">Memorize-it-Easy</div>
+          <div class="brand-sub" id="brandSub">记忆有方，自信不慌</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="btn btn-ghost btn-sm" id="langToggleBtn" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" x2="22" y1="12" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="langCurrentLabel">中文（简体）</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="menu">
+            <button type="button" class="lang-option active" data-lang="zh-CN" role="menuitem">中文（简体）</button>
+            <button type="button" class="lang-option" data-lang="zh-TW" role="menuitem">中文（繁體）</button>
+            <button type="button" class="lang-option" data-lang="en" role="menuitem">English</button>
+            <button type="button" class="lang-option" data-lang="ja" role="menuitem">日本語</button>
+            <div style="height: 1px; background: var(--border-color); margin: 4px 6px;"></div>
+            <button type="button" class="lang-option" id="autoLangIpBtn" data-lang="auto" role="menuitem">Auto (IP)</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="themeToggleBtn" aria-label="切换浅色/深色护眼模式">
+          <span id="themeIcon"></span>
+          <span id="themeLabel">浅色护眼</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" id="startTourBtn" title="查看新手引导教程" aria-label="新手教程">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" x2="12.01" y1="17" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 轻量级背诵卡片/标签栏 -->
+    <nav class="deck-bar" aria-label="背诵卡片切换栏">
+      <div class="deck-tabs" id="deckTabs"></div>
+      <div class="deck-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="shareLinkBtn" title="将当前挖空题单压缩编码为分享链接">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span id="shareLinkLabel">复制题单分享链接</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="newCardBtn">+ 新建背诵卡片</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="renameCardBtn">重命名</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="deleteCardBtn">删除</button>
+      </div>
+    </nav>
+
+    <!-- 左右分栏主工作区 -->
+    <main class="workspace" id="workspace">
+      <!-- 左栏：复习资料编辑与挖空控制 -->
+      <section class="panel" id="sourcePanel" aria-label="复习资料编辑区">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge">STEP 1</span>
+            <h2 class="panel-title" id="sourcePanelTitle">复习资料原文</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearTextBtn">清空原文</button>
+        </div>
+
+        <div class="panel-toolbar">
+          <button type="button" class="btn btn-primary btn-sm" id="autoClozeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>
+            </svg>
+            <span id="autoClozeLabel">自动挖空关键词</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="manualClozeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            <span id="manualClozeLabel">自定义选中文字挖空</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetClozeBtn">还原所有挖空</button>
+          <span class="stat-pill" style="margin-left: auto;"><span id="statPrefix">当前挖空：</span><strong id="blankCount">0</strong> <span id="statSuffix">处</span></span>
+        </div>
+
+        <div class="panel-body">
+          <textarea
+            id="sourceTextarea"
+            class="source-textarea"
+            placeholder="在这里粘贴你的专业课笔记、政治背诵材料、英语知识点或古诗词……&#10;&#10;用法提示：&#10;1. 点击「自动挖空关键词」智能提取核心概念与数据；&#10;2. 用鼠标选中任意文字，点击「自定义选中文字挖空」；&#10;3. 也可以直接用 {{关键词}} 手动包裹要背诵的内容。"
+          ></textarea>
+          <div class="helper-bar">
+            <span id="helperTip">提示：用鼠标选中文字后点击「自定义选中文字挖空」，也可手动输入 <code>{{内容}}</code></span>
+            <span id="charCount">0 字</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右栏：填空默写与批改 -->
+      <section class="panel" id="quizPanel" aria-label="填空默写与批改区">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge">STEP 2</span>
+            <h2 class="panel-title" id="quizPanelTitle">默写填空练习</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="reciteToggleBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" x2="22" y1="2" y2="22"></line>
+              </svg>
+              <span id="reciteLabel">开始背诵（隐藏原文）</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetQuizBtn">清空重填</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div id="scoreBanner" class="score-banner" role="status" aria-live="polite">
+            <span id="scoreText"></span>
+            <span id="scoreDetail"></span>
+          </div>
+          <div id="quizContent" class="quiz-content"></div>
+        </div>
+
+        <div class="panel-footer">
+          <span id="footerTip" style="font-size: 0.8rem; color: var(--text-muted);">
+            支持按 Tab / Enter 键跳转下一空
+          </span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" id="retryWrongBtn" style="display: none;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span id="retryWrongLabel">仅重练错题</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="gradeBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span id="gradeBtnLabel">提交批改</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="renameModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="renameModalTitle">重命名背诵卡片</div>
+      <input type="text" id="renameModalInput" class="modal-input" maxlength="40" placeholder="例如：计网-三次握手" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="renameCancelBtn">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="renameConfirmBtn">保存名称</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tourOverlay" class="tour-overlay" aria-hidden="true"></div>
+  <div id="tourPopover" class="tour-popover" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="tour-step-meta">
+      <span class="tour-step-badge" id="tourStepBadge">1 / 5</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="tourSkipBtn">跳过教程</button>
+    </div>
+    <div class="tour-title" id="tourTitle"></div>
+    <div class="tour-desc" id="tourDesc"></div>
+    <div class="tour-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="tourPrevBtn">上一步</button>
+      <div class="tour-nav-btns">
+        <button type="button" class="btn btn-primary btn-sm" id="tourNextBtn">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+  <script>
+    (function () {
+      const STORAGE_THEME_KEY = 'cloze_study_theme';
+      const STORAGE_TEXT_KEY = 'cloze_study_source_text';
+      const STORAGE_DECKS_KEY = 'cloze_study_decks_v1';
+      const STORAGE_LANG_KEY = 'memorize_it_easy_lang_v2';
+      const STORAGE_TOUR_KEY = 'cloze_study_tour_done_v1';
+
+      const sourceTextarea = document.getElementById('sourceTextarea');
+      const quizContent = document.getElementById('quizContent');
+      const blankCountEl = document.getElementById('blankCount');
+      const charCountEl = document.getElementById('charCount');
+      const scoreBanner = document.getElementById('scoreBanner');
+      const scoreText = document.getElementById('scoreText');
+      const scoreDetail = document.getElementById('scoreDetail');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+      const autoClozeBtn = document.getElementById('autoClozeBtn');
+      const manualClozeBtn = document.getElementById('manualClozeBtn');
+      const resetClozeBtn = document.getElementById('resetClozeBtn');
+      const clearTextBtn = document.getElementById('clearTextBtn');
+      const startTourBtn = document.getElementById('startTourBtn');
+      const tourOverlay = document.getElementById('tourOverlay');
+      const tourPopover = document.getElementById('tourPopover');
+      const tourStepBadge = document.getElementById('tourStepBadge');
+      const tourTitle = document.getElementById('tourTitle');
+      const tourDesc = document.getElementById('tourDesc');
+      const tourSkipBtn = document.getElementById('tourSkipBtn');
+      const tourPrevBtn = document.getElementById('tourPrevBtn');
+      const tourNextBtn = document.getElementById('tourNextBtn');
+      const introSplash = document.getElementById('introSplash');
+      const introTitleStage = document.getElementById('introTitleStage');
+      const introSub = document.getElementById('introSub');
+      const introStartBtn = document.getElementById('introStartBtn');
+      const workspace = document.getElementById('workspace');
+      const reciteToggleBtn = document.getElementById('reciteToggleBtn');
+      const reciteLabel = document.getElementById('reciteLabel');
+      const retryWrongBtn = document.getElementById('retryWrongBtn');
+      const gradeBtn = document.getElementById('gradeBtn');
+      const resetQuizBtn = document.getElementById('resetQuizBtn');
+      const langDropdown = document.getElementById('langDropdown');
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const langCurrentLabel = document.getElementById('langCurrentLabel');
+      const langMenu = document.getElementById('langMenu');
+      const autoLangIpBtn = document.getElementById('autoLangIpBtn');
+      const deckTabsEl = document.getElementById('deckTabs');
+      const shareLinkBtn = document.getElementById('shareLinkBtn');
+      const newCardBtn = document.getElementById('newCardBtn');
+      const renameCardBtn = document.getElementById('renameCardBtn');
+      const deleteCardBtn = document.getElementById('deleteCardBtn');
+      const renameModal = document.getElementById('renameModal');
+      const renameModalInput = document.getElementById('renameModalInput');
+      const renameCancelBtn = document.getElementById('renameCancelBtn');
+      const renameConfirmBtn = document.getElementById('renameConfirmBtn');
+      const toastEl = document.getElementById('toast');
+
+      let currentLang = 'zh-CN';
+      let tourIndex = 0;
+      let isTourOpen = false;
+      let currentTourTarget = null;
+      let decks = [];
+      let activeDeckId = '';
+
+      const I18N = {
+        'zh-CN': {
+          langName: '中文（简体）',
+          pageTitle: 'Memorize-it-Easy',
+          brandTitle: 'Memorize-it-Easy',
+          brandSub: '记忆有方，自信不慌',
+          introSub: '记忆有方，自信不慌',
+          introStart: '开始使用',
+          autoLangOption: '自动匹配（IP）',
+          geoDetecting: '正在根据 IP 匹配语言…',
+          geoMatchedIp: '已按 IP 地区匹配：{code}',
+          geoMatchedTz: '未获取 IP，已按时区/浏览器匹配',
+          toastAutoLangDone: '已重新匹配语言：{lang}', 
+          statPrefix: '当前挖空：',
+          statSuffix: '处',
+          reciteStart: '开始背诵（隐藏原文）',
+          reciteExit: '显示原文（退出背诵）',
+          startTour: '新手教程',
+          themeDark: '深色护眼',
+          themeLight: '浅色护眼',
+          shareLink: '复制题单分享链接',
+          newCard: '+ 新建背诵卡片',
+          renameCard: '重命名',
+          deleteCard: '删除',
+          sourceTitle: '复习资料原文',
+          clearText: '清空原文',
+          autoCloze: '自动挖空关键词',
+          manualCloze: '自定义选中文字挖空',
+          resetCloze: '还原所有挖空',
+          textareaPlaceholder: '在这里粘贴你的专业课笔记、政治背诵材料、英语知识点或古诗词……\n\n用法提示：\n1. 点击「自动挖空关键词」智能提取核心概念与数据；\n2. 用鼠标选中任意文字，点击「自定义选中文字挖空」；\n3. 也可以直接用 {{关键词}} 手动包裹要背诵的内容。',
+          helperTip: '提示：用鼠标选中文字后点击「自定义选中文字挖空」，也可手动输入 <code>{{内容}}</code>',
+          charUnit: '字',
+          quizTitle: '默写填空练习',
+          resetQuiz: '清空重填',
+          footerTip: '支持按 Tab / Enter 键跳转下一空',
+          retryWrong: '仅重练错题',
+          gradeBtn: '提交批改',
+          renameModalTitle: '重命名背诵卡片',
+          renameModalPlaceholder: '例如：计网-三次握手',
+          cancel: '取消',
+          saveName: '保存名称',
+          quizEmpty: '在左侧粘贴复习资料并挖空后，这里会自动生成填空题',
+          noClozeTip: '提示：当前还没有挖空点，请点击左侧「自动挖空关键词」或选中文字后点击「自定义选中文字挖空」。',
+          hintPassTag: '提示通过',
+          fullPrefix: '完整：',
+          eyeTitlePrefix: '首字提示：',
+          eyeTitleSuffix: '（点击查看提示，再点显示完整答案）',
+          titleStartTour: '查看逐步引导式新手教程',
+          titleShareLink: '将当前挖空题单压缩编码为分享链接',
+          titleThemeToggle: '切换浅色/深色护眼模式',
+          titleReciteToggle: '隐藏左侧原文并放大右侧练习区',
+          toastNeedSourceFirst: '请先在左侧输入复习资料',
+          toastReciteOn: '已隐藏原文，进入专注背诵模式',
+          toastReciteOff: '已恢复显示左侧原文',
+          toastShareEmpty: '当前卡片内容为空，请先输入或挖空后再分享',
+          toastShareCopied: '已复制题单分享链接！发给室友即可直接练习',
+          toastShareFallback: '链接已生成，请手动复制地址栏链接',
+          defaultSharedTitle: '分享的背诵题单',
+          defaultRoommateTitle: '室友分享的题单',
+          toastShareInvalid: '分享链接解析失败或内容为空',
+          toastShareImported: '已导入分享题单「{title}」，可直接开始背诵！',
+          toastNoGradeItems: '当前没有可批改的填空题，请先添加挖空',
+          toastAllPass: '太棒了，全部默写完成！',
+          toastGradePartial: '通过 {pass}/{total} 空，已标出正确答案并恢复原文',
+          toastRetryWrong: '已锁定 {locked} 个通过空，请集中攻克剩余 {wrong} 个错题',
+          toastAutoClozeEmpty: '请先在左侧输入或粘贴复习资料',
+          toastAutoClozeNone: '未检测到明显的关键词，建议选中文字后点「自定义选中文字挖空」',
+          toastAutoClozeDone: '已自动挖空 {count} 处关键词',
+          toastSelectFirst: '请先在左侧文本框中用鼠标选中要挖空的文字',
+          toastSelectEmpty: '选中的内容为空，请重新选择',
+          toastSelectMultiline: '建议单次只选中同一行内的关键词进行挖空',
+          toastUncloakedOne: '已取消该处挖空',
+          toastSelectCross: '选区不能跨越已有的挖空标记',
+          toastCloakedOne: '已挖空「{text}」',
+          toastNoClozeToReset: '当前没有可还原的挖空标记',
+          toastResetClozeDone: '已还原所有挖空标记',
+          toastResetQuizDone: '已清空作答，可以重新默写',
+          tourSkip: '跳过教程',
+          tourPrev: '上一步',
+          tourNext: '下一步',
+          tourFinish: '开始使用',
+          tourSteps: [
+            {
+              target: 'sourcePanel',
+              title: '第 1 步：粘贴你的复习资料',
+              desc: '在左侧大文本框中粘贴课堂笔记、专业课概念、英语知识点或任何需要背诵的文本，支持浅色/深色护眼模式切换。'
+            },
+            {
+              target: 'autoClozeBtn',
+              title: '第 2 步：一键挖空或自定义选中挖空',
+              desc: '点击「自动挖空关键词」自动提取重点；也可以用鼠标选中任意文字后点击「自定义选中文字挖空」，或直接输入 {{内容}}。'
+            },
+            {
+              target: 'reciteToggleBtn',
+              title: '第 3 步：开启专注背诵（隐藏原文）',
+              desc: '点击「开始背诵（隐藏原文）」可折叠左侧原文并将右侧练习区居中放大，提交批改后会自动恢复原文方便对照复盘。'
+            },
+            {
+              target: 'quizPanel',
+              title: '第 4 步：横线默写、提示与批改',
+              desc: '在右侧横线上输入答案，点旁边的小眼睛可查看首字或完整提示（批改时记为黄色「提示通过」）；错题支持「仅重练错题」锁死已对空。'
+            },
+            {
+              target: 'shareLinkBtn',
+              title: '第 5 步：多卡片保存与链接分享',
+              desc: '所有卡片和进度均自动保存在本地浏览器中。点击「复制题单分享链接」可将题单压缩编码进网址，发给同学点开即可直接练习。'
+            }
+          ],
+          newDeckPrefix: '背诵卡片 ',
+          toastNewDeck: '已新建「{title}」',
+          toastRenameEmpty: '卡片名称不能为空',
+          toastRenameDone: '已重命名为「{title}」',
+          lastDeckTitle: '默认背诵卡片',
+          toastClearedLastDeck: '已清空最后一张卡片的内容',
+          toastDeletedDeck: '已删除「{title}」',
+          bannerAllPassWithHint: '全部通过！独立 {pure} 空 · 提示通过 {hint} 空',
+          bannerAllPass: '全部答对！共 {total} 空',
+          bannerRate100: '完成率 100%',
+          bannerPartialWithHint: '批改完成：独立 {pure} 空 · 提示通过 {hint} 空（共 {total} 空）',
+          bannerPartial: '批改完成：答对 {pure} / {total} 空',
+          bannerRatePartial: '通过率 {rate}%（红色处已标出正确答案）'
+        },
+        'zh-TW': {
+          langName: '中文（繁體）',
+          pageTitle: 'Memorize-it-Easy',
+          brandTitle: 'Memorize-it-Easy',
+          brandSub: '記憶有方，自信不慌',
+          introSub: '記憶有方，自信不慌',
+          introStart: '開始使用',
+          autoLangOption: '自動匹配（IP）',
+          geoDetecting: '正在根據 IP 匹配語言…',
+          geoMatchedIp: '已依 IP 地區匹配：{code}',
+          geoMatchedTz: '未取得 IP，已依時區／瀏覽器匹配',
+          toastAutoLangDone: '已重新匹配語言：{lang}', 
+          statPrefix: '目前挖空：',
+          statSuffix: '處',
+          reciteStart: '開始背誦（隱藏原文）',
+          reciteExit: '顯示原文（退出背誦）',
+          startTour: '新手教學',
+          themeDark: '深色護眼',
+          themeLight: '淺色護眼',
+          shareLink: '複製題單分享連結',
+          newCard: '+ 新增背誦卡片',
+          renameCard: '重新命名',
+          deleteCard: '刪除',
+          sourceTitle: '複習資料原文',
+          clearText: '清空原文',
+          autoCloze: '自動挖空關鍵詞',
+          manualCloze: '自訂選取文字挖空',
+          resetCloze: '還原所有挖空',
+          textareaPlaceholder: '在這裡貼上你的專業課筆記、背誦資料、英文知識點或詩詞……\n\n使用提示：\n1. 點擊「自動挖空關鍵詞」智慧擷取核心概念與數據；\n2. 用滑鼠選取任意文字，點擊「自訂選取文字挖空」；\n3. 也可以直接用 {{關鍵詞}} 手動包裹要背誦的內容。',
+          helperTip: '提示：用滑鼠選取文字後點擊「自訂選取文字挖空」，也可手動輸入 <code>{{內容}}</code>',
+          charUnit: '字',
+          quizTitle: '默寫填空練習',
+          resetQuiz: '清空重填',
+          footerTip: '支援按 Tab / Enter 鍵跳至下一空',
+          retryWrong: '僅重練錯題',
+          gradeBtn: '提交批改',
+          renameModalTitle: '重新命名背誦卡片',
+          renameModalPlaceholder: '例如：計網-三次握手',
+          cancel: '取消',
+          saveName: '儲存名稱',
+          quizEmpty: '在左側貼上複習資料並挖空後，這裡會自動產生填空題',
+          noClozeTip: '提示：目前還沒有挖空點，請點擊左側「自動挖空關鍵詞」或選取文字後點擊「自訂選取文字挖空」。',
+          hintPassTag: '提示通過',
+          fullPrefix: '完整：',
+          eyeTitlePrefix: '首字提示：',
+          eyeTitleSuffix: '（點擊查看提示，再點顯示完整答案）',
+          titleStartTour: '查看逐步引導式新手教學',
+          titleShareLink: '將目前挖空題單壓縮編碼為分享連結',
+          titleThemeToggle: '切換淺色/深色護眼模式',
+          titleReciteToggle: '隱藏左側原文並放大右側練習區',
+          toastNeedSourceFirst: '請先在左側輸入複習資料',
+          toastReciteOn: '已隱藏原文，進入專注背誦模式',
+          toastReciteOff: '已恢復顯示左側原文',
+          toastShareEmpty: '目前卡片內容為空，請先輸入或挖空後再分享',
+          toastShareCopied: '已複製題單分享連結！傳給室友即可直接練習',
+          toastShareFallback: '連結已產生，請手動複製網址列連結',
+          defaultSharedTitle: '分享的背誦題單',
+          defaultRoommateTitle: '室友分享的題單',
+          toastShareInvalid: '分享連結解析失敗或內容為空',
+          toastShareImported: '已匯入分享題單「{title}」，可直接開始背誦！',
+          toastNoGradeItems: '目前沒有可批改的填空題，請先新增挖空',
+          toastAllPass: '太棒了，全部默寫完成！',
+          toastGradePartial: '通過 {pass}/{total} 空，已標出正確答案並恢復原文',
+          toastRetryWrong: '已鎖定 {locked} 個通過空，請集中攻克剩餘 {wrong} 個錯題',
+          toastAutoClozeEmpty: '請先在左側輸入或貼上複習資料',
+          toastAutoClozeNone: '未偵測到明顯的關鍵詞，建議選取文字後點「自訂選取文字挖空」',
+          toastAutoClozeDone: '已自動挖空 {count} 處關鍵詞',
+          toastSelectFirst: '請先在左側文字框中用滑鼠選取要挖空的文字',
+          toastSelectEmpty: '選取的內容為空，請重新選擇',
+          toastSelectMultiline: '建議單次只選取同一行內的關鍵詞進行挖空',
+          toastUncloakedOne: '已取消該處挖空',
+          toastSelectCross: '選取範圍不能跨越已有的挖空標記',
+          toastCloakedOne: '已挖空「{text}」',
+          toastNoClozeToReset: '目前沒有可還原的挖空標記',
+          toastResetClozeDone: '已還原所有挖空標記',
+          toastResetQuizDone: '已清空作答，可以重新默寫',
+          tourSkip: '略過教學',
+          tourPrev: '上一步',
+          tourNext: '下一步',
+          tourFinish: '開始使用',
+          tourSteps: [
+            {
+              target: 'sourcePanel',
+              title: '第 1 步：貼上你的複習資料',
+              desc: '在左側大文字框中貼上課堂筆記、專業課概念或任何需要背誦的內容，並支援淺色／深色護眼模式切換。'
+            },
+            {
+              target: 'autoClozeBtn',
+              title: '第 2 步：一鍵挖空或自訂選取挖空',
+              desc: '點擊「自動挖空關鍵詞」自動擷取重點；也可以用滑鼠選取任意文字後點擊「自訂選取文字挖空」，或直接輸入 {{內容}}。'
+            },
+            {
+              target: 'reciteToggleBtn',
+              title: '第 3 步：開啟專注背誦（隱藏原文）',
+              desc: '點擊「開始背誦（隱藏原文）」可折疊左側原文並將右側練習區置中放大，提交批改後會自動恢復原文方便對照複盤。'
+            },
+            {
+              target: 'quizPanel',
+              title: '第 4 步：橫線默寫、提示與批改',
+              desc: '在右側橫線上輸入答案，點旁邊的小眼睛可查看首字或完整提示（批改時記為黃色「提示通過」）；錯題支援「僅重練錯題」。'
+            },
+            {
+              target: 'shareLinkBtn',
+              title: '第 5 步：多卡片儲存與連結分享',
+              desc: '所有卡片與進度都會自動儲存在本機瀏覽器。點擊「複製題單分享連結」可將題單壓縮編碼進網址，傳給同學點開即可練習。'
+            }
+          ],
+          newDeckPrefix: '背誦卡片 ',
+          toastNewDeck: '已新增「{title}」',
+          toastRenameEmpty: '卡片名稱不能為空',
+          toastRenameDone: '已重新命名為「{title}」',
+          lastDeckTitle: '預設背誦卡片',
+          toastClearedLastDeck: '已清空最後一張卡片的內容',
+          toastDeletedDeck: '已刪除「{title}」',
+          bannerAllPassWithHint: '全部通過！獨立 {pure} 空 · 提示通過 {hint} 空',
+          bannerAllPass: '全部答對！共 {total} 空',
+          bannerRate100: '完成率 100%',
+          bannerPartialWithHint: '批改完成：獨立 {pure} 空 · 提示通過 {hint} 空（共 {total} 空）',
+          bannerPartial: '批改完成：答對 {pure} / {total} 空',
+          bannerRatePartial: '通過率 {rate}%（紅色處已標出正確答案）'
+        },
+        'en': {
+          langName: 'English',
+          pageTitle: 'Memorize-it-Easy',
+          brandTitle: 'Memorize-it-Easy',
+          brandSub: 'Smart memory, calm confidence',
+          introSub: 'Smart memory, calm confidence',
+          introStart: 'Get Started',
+          autoLangOption: 'Auto-detect (IP)',
+          geoDetecting: 'Detecting language by IP…',
+          geoMatchedIp: 'Matched by IP region: {code}',
+          geoMatchedTz: 'IP unavailable — matched by timezone/browser',
+          toastAutoLangDone: 'Language matched: {lang}', 
+          statPrefix: 'Blanks: ',
+          statSuffix: '',
+          reciteStart: 'Recite Mode (Hide Source)',
+          reciteExit: 'Show Source',
+          startTour: 'Guide',
+          themeDark: 'Dark Eye-Care',
+          themeLight: 'Light Eye-Care',
+          shareLink: 'Copy Share Link',
+          newCard: '+ New Card',
+          renameCard: 'Rename',
+          deleteCard: 'Delete',
+          sourceTitle: 'Study Material',
+          clearText: 'Clear',
+          autoCloze: 'Auto-Cloze Keywords',
+          manualCloze: 'Cloze Selection',
+          resetCloze: 'Uncloak All',
+          textareaPlaceholder: 'Paste your lecture notes, definitions, or vocabulary here...\n\nTips:\n1. Click "Auto-Cloze Keywords" to extract key terms automatically;\n2. Select any text and click "Cloze Selection";\n3. Or wrap any answer manually with {{answer}}.',
+          helperTip: 'Tip: Select text & click "Cloze Selection", or type <code>{{answer}}</code>',
+          charUnit: 'chars',
+          quizTitle: 'Fill-in-the-Blank Practice',
+          resetQuiz: 'Reset Answers',
+          footerTip: 'Press Tab / Enter to jump to the next blank',
+          retryWrong: 'Retry Wrong Only',
+          gradeBtn: 'Submit & Grade',
+          renameModalTitle: 'Rename Study Card',
+          renameModalPlaceholder: 'e.g. Computer Networks - TCP',
+          cancel: 'Cancel',
+          saveName: 'Save',
+          quizEmpty: 'Paste study material and add blanks on the left to generate your quiz here.',
+          noClozeTip: 'Tip: No blanks yet. Click "Auto-Cloze Keywords" or select text and click "Cloze Selection".',
+          hintPassTag: 'Hint Pass',
+          fullPrefix: 'Answer: ',
+          eyeTitlePrefix: 'First letter: ',
+          eyeTitleSuffix: ' (Click for hint, click again for full answer)',
+          titleStartTour: 'Open step-by-step beginner guide',
+          titleShareLink: 'Compress current blanks into a shareable URL',
+          titleThemeToggle: 'Toggle Light / Dark eye-care mode',
+          titleReciteToggle: 'Hide source text and focus on the quiz',
+          toastNeedSourceFirst: 'Please enter study material on the left first',
+          toastReciteOn: 'Source hidden — focus mode enabled',
+          toastReciteOff: 'Source text restored',
+          toastShareEmpty: 'Current card is empty; add text before sharing',
+          toastShareCopied: 'Share link copied! Anyone with it can practice directly',
+          toastShareFallback: 'Link generated; please copy it from the address bar',
+          defaultSharedTitle: 'Shared Study Card',
+          defaultRoommateTitle: 'Shared Study Card',
+          toastShareInvalid: 'Failed to parse share link or content is empty',
+          toastShareImported: 'Imported "{title}" — ready to practice!',
+          toastNoGradeItems: 'No blanks to grade yet; please add blanks first',
+          toastAllPass: 'Awesome! All blanks answered correctly!',
+          toastGradePartial: 'Passed {pass}/{total} blanks; answers shown and source restored',
+          toastRetryWrong: 'Locked {locked} passed blanks; focus on the remaining {wrong}',
+          toastAutoClozeEmpty: 'Please enter or paste study material on the left first',
+          toastAutoClozeNone: 'No obvious keywords found; try selecting text and clicking "Cloze Selection"',
+          toastAutoClozeDone: 'Auto-cloze added {count} keywords',
+          toastSelectFirst: 'Please select text in the left editor first',
+          toastSelectEmpty: 'Selection is empty; please select again',
+          toastSelectMultiline: 'Please select keywords within a single line',
+          toastUncloakedOne: 'Removed blank from selection',
+          toastSelectCross: 'Selection cannot cross existing blank markers',
+          toastCloakedOne: 'Clozed "{text}"',
+          toastNoClozeToReset: 'No blank markers to remove',
+          toastResetClozeDone: 'Removed all blank markers',
+          toastResetQuizDone: 'Answers cleared — ready to retry',
+          tourSkip: 'Skip',
+          tourPrev: 'Back',
+          tourNext: 'Next',
+          tourFinish: 'Get Started',
+          tourSteps: [
+            {
+              target: 'sourcePanel',
+              title: 'Step 1: Paste Your Study Material',
+              desc: 'Paste lecture notes, definitions, or vocabulary into the left editor. You can switch between Light and Dark eye-care themes anytime.'
+            },
+            {
+              target: 'autoClozeBtn',
+              title: 'Step 2: Auto-Cloze or Select to Cloze',
+              desc: 'Click "Auto-Cloze Keywords" to extract key terms, or highlight any phrase and click "Cloze Selection" (or type {{answer}}).'
+            },
+            {
+              target: 'reciteToggleBtn',
+              title: 'Step 3: Recite Mode (Hide Source)',
+              desc: 'Click "Recite Mode (Hide Source)" to collapse the left panel and enlarge the quiz area. Submitting automatically restores the source for review.'
+            },
+            {
+              target: 'quizPanel',
+              title: 'Step 4: Practice, Hints & Smart Grading',
+              desc: 'Type your answers on the blanks. Use the eye icon for a first-letter or full hint (marked yellow "Hint Pass"), and use "Retry Wrong Only" to focus on misses.'
+            },
+            {
+              target: 'shareLinkBtn',
+              title: 'Step 5: Auto-Save Cards & Share Link',
+              desc: 'All cards and progress auto-save in your browser. Click "Copy Share Link" to compress your quiz into a URL for classmates—no account needed.'
+            }
+          ],
+          newDeckPrefix: 'Study Card ',
+          toastNewDeck: 'Created "{title}"',
+          toastRenameEmpty: 'Card name cannot be empty',
+          toastRenameDone: 'Renamed to "{title}"',
+          lastDeckTitle: 'Default Card',
+          toastClearedLastDeck: 'Cleared the last remaining card',
+          toastDeletedDeck: 'Deleted "{title}"',
+          bannerAllPassWithHint: 'All passed! {pure} solo · {hint} with hint',
+          bannerAllPass: 'All correct! {total} blanks',
+          bannerRate100: '100% Complete',
+          bannerPartialWithHint: 'Graded: {pure} solo · {hint} with hint (out of {total})',
+          bannerPartial: 'Graded: {pure} / {total} correct',
+          bannerRatePartial: 'Pass rate {rate}% (correct answers shown in green)'
+        },
+        'ja': {
+          langName: '日本語',
+          pageTitle: 'Memorize-it-Easy',
+          brandTitle: 'Memorize-it-Easy',
+          brandSub: '確かな記憶術で、慌てず自信を',
+          introSub: '確かな記憶術で、慌てず自信を',
+          introStart: '始める',
+          autoLangOption: '自動判定（IP）',
+          geoDetecting: 'IPから言語を自動判定中…',
+          geoMatchedIp: 'IP地域で自動設定：{code}',
+          geoMatchedTz: 'IP取得不可のためタイムゾーン／ブラウザから設定',
+          toastAutoLangDone: '言語を自動設定しました：{lang}', 
+          statPrefix: '穴埋め数：',
+          statSuffix: '箇所',
+          reciteStart: '暗記モード（原文を隠す）',
+          reciteExit: '原文を表示',
+          startTour: '使い方ガイド',
+          themeDark: 'ダーク保護色',
+          themeLight: 'ライト保護色',
+          shareLink: '共有リンクをコピー',
+          newCard: '+ 新規カード',
+          renameCard: '名前変更',
+          deleteCard: '削除',
+          sourceTitle: '暗記ノート原文',
+          clearText: 'クリア',
+          autoCloze: 'キーワード自動穴埋め',
+          manualCloze: '選択範囲を穴埋め',
+          resetCloze: '穴埋めをすべて解除',
+          textareaPlaceholder: 'ここに講義ノートや暗記したい文章を貼り付けてください……\n\n使い方：\n1.「キーワード自動穴埋め」で重要語句を自動抽出；\n2. テキストを選択して「選択範囲を穴埋め」；\n3. {{答え}} の形式で直接指定することもできます。',
+          helperTip: 'ヒント：文字を選択して「選択範囲を穴埋め」をクリック、または <code>{{答え}}</code> を入力',
+          charUnit: '文字',
+          quizTitle: '穴埋め練習',
+          resetQuiz: '回答をリセット',
+          footerTip: 'Tab / Enter キーで次の空欄へ移動できます',
+          retryWrong: '間違いのみ再挑戦',
+          gradeBtn: '採点する',
+          renameModalTitle: '暗記カードの名前を変更',
+          renameModalPlaceholder: '例：ネットワーク・TCP3ウェイハンドシェイク',
+          cancel: 'キャンセル',
+          saveName: '保存',
+          quizEmpty: '左側にテキストを貼り付けて穴埋めを作成すると、ここに問題が表示されます',
+          noClozeTip: 'ヒント：まだ穴埋めがありません。「キーワード自動穴埋め」または「選択範囲を穴埋め」をお使いください。',
+          hintPassTag: 'ヒント通過',
+          fullPrefix: '正解：',
+          eyeTitlePrefix: '頭文字ヒント：',
+          eyeTitleSuffix: '（クリックでヒント、再クリックで正解を表示）',
+          titleStartTour: 'ステップ形式の初心者ガイドを表示',
+          titleShareLink: '現在の穴埋め問題を圧縮URLとしてコピー',
+          titleThemeToggle: 'ライト／ダーク保護色モードを切替',
+          titleReciteToggle: '原文を隠して穴埋め練習を拡大表示',
+          toastNeedSourceFirst: '先に左側のエディタに教材を入力してください',
+          toastReciteOn: '原文を非表示にしました（集中暗記モード）',
+          toastReciteOff: '左側の原文を再表示しました',
+          toastShareEmpty: 'カードが空です。テキストを入力してから共有してください',
+          toastShareCopied: '共有リンクをコピーしました！そのまま開いて練習できます',
+          toastShareFallback: 'リンクを生成しました。アドレスバーからコピーしてください',
+          defaultSharedTitle: '共有された暗記カード',
+          defaultRoommateTitle: '共有された暗記カード',
+          toastShareInvalid: '共有リンクの解析に失敗したか、内容が空です',
+          toastShareImported: '「{title}」を読み込みました！すぐに練習できます',
+          toastNoGradeItems: '採点できる空欄がありません。先に穴埋めを作成してください',
+          toastAllPass: '素晴らしい！すべて正解しました！',
+          toastGradePartial: '{pass}/{total} 問通過しました（正解と原文を表示）',
+          toastRetryWrong: '通過した {locked} 問をロックしました。残り {wrong} 問に集中しましょう',
+          toastAutoClozeEmpty: '先に左側に教材を入力または貼り付けてください',
+          toastAutoClozeNone: 'キーワードが見つかりませんでした。文字を選択して「選択範囲を穴埋め」をお使いください',
+          toastAutoClozeDone: '{count} 箇所のキーワードを自動穴埋めしました',
+          toastSelectFirst: '先に左側のテキストボックスで文字を選択してください',
+          toastSelectEmpty: '選択範囲が空です。もう一度選択してください',
+          toastSelectMultiline: '1行内のキーワードを選択してください',
+          toastUncloakedOne: 'この箇所の穴埋めを解除しました',
+          toastSelectCross: '既存の穴埋めマーカーをまたいで選択できません',
+          toastCloakedOne: '「{text}」を穴埋めしました',
+          toastNoClozeToReset: '解除できる穴埋めマーカーがありません',
+          toastResetClozeDone: 'すべての穴埋めマーカーを解除しました',
+          toastResetQuizDone: '回答をリセットしました。もう一度挑戦できます',
+          tourSkip: 'スキップ',
+          tourPrev: '前へ',
+          tourNext: '次へ',
+          tourFinish: '始める',
+          tourSteps: [
+            {
+              target: 'sourcePanel',
+              title: 'ステップ 1：暗記したい教材を貼り付け',
+              desc: '左側のテキストエリアに講義ノートや覚えたい文章を貼り付けます。右上のボタンでライト／ダーク保護色モードを切り替えられます。'
+            },
+            {
+              target: 'autoClozeBtn',
+              title: 'ステップ 2：自動穴埋め・選択範囲を穴埋め',
+              desc: '「キーワード自動穴埋め」で重要語句を自動抽出するか、文字を選択して「選択範囲を穴埋め」をクリック（{{答え}} の直接入力も可）。'
+            },
+            {
+              target: 'reciteToggleBtn',
+              title: 'ステップ 3：暗記モード（原文を隠す）',
+              desc: '「暗記モード（原文を隠す）」で左側を折りたたみ、右側の穴埋め欄を拡大できます。「採点する」を押すと自動で原文が再表示されます。'
+            },
+            {
+              target: 'quizPanel',
+              title: 'ステップ 4：穴埋め入力・ヒントと採点',
+              desc: '空欄に直接入力し、目のアイコンで頭文字や正解ヒントを確認できます（ヒント使用時は黄色の「ヒント通過」）。「間違いのみ再挑戦」も便利です。'
+            },
+            {
+              target: 'shareLinkBtn',
+              title: 'ステップ 5：自動保存と共有リンク作成',
+              desc: 'カードと進捗はブラウザに自動保存されます。「共有リンクをコピー」で問題をURLに圧縮し、友達に送るだけですぐに練習できます。'
+            }
+          ],
+          newDeckPrefix: '暗記カード ',
+          toastNewDeck: '「{title}」を作成しました',
+          toastRenameEmpty: 'カード名を入力してください',
+          toastRenameDone: '「{title}」に名前を変更しました',
+          lastDeckTitle: 'デフォルトカード',
+          toastClearedLastDeck: '最後のカードの内容をクリアしました',
+          toastDeletedDeck: '「{title}」を削除しました',
+          bannerAllPassWithHint: '全問通過！自力 {pure} 問 · ヒント通過 {hint} 問',
+          bannerAllPass: '全問正解！全 {total} 問',
+          bannerRate100: '達成率 100%',
+          bannerPartialWithHint: '採点完了：自力 {pure} 問 · ヒント通過 {hint} 問（全 {total} 問）',
+          bannerPartial: '採点完了：{pure} / {total} 問正解',
+          bannerRatePartial: '通過率 {rate}%（誤答箇所に正解を表示しました）'
+        }
+      };
+
+      function t(key, vars) {
+        const dict = I18N[currentLang] || I18N['zh-CN'];
+        let str = dict[key] !== undefined ? dict[key] : (I18N['zh-CN'][key] || '');
+        if (vars) {
+          Object.keys(vars).forEach((k) => {
+            str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+          });
+        }
+        return str;
+      }
+
+      function applyLanguage(lang, save = true) {
+        if (!I18N[lang]) lang = 'zh-CN';
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.title = t('pageTitle');
+        langCurrentLabel.textContent = t('langName');
+
+        document.querySelectorAll('.lang-option').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+        if (autoLangIpBtn) {
+          autoLangIpBtn.textContent = t('autoLangOption');
+        }
+
+        document.getElementById('brandTitle').textContent = t('brandTitle');
+        document.getElementById('brandSub').textContent = t('brandSub');
+        introSub.textContent = t('introSub');
+        introStartBtn.textContent = t('introStart');
+        document.getElementById('statPrefix').textContent = t('statPrefix');
+        document.getElementById('statSuffix').textContent = t('statSuffix');
+        reciteLabel.textContent = isReciting ? t('reciteExit') : t('reciteStart');
+        startTourBtn.setAttribute('aria-label', t('startTour'));
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeLabel.textContent = isDark ? t('themeDark') : t('themeLight');
+        document.getElementById('shareLinkLabel').textContent = t('shareLink');
+        newCardBtn.textContent = t('newCard');
+        renameCardBtn.textContent = t('renameCard');
+        deleteCardBtn.textContent = t('deleteCard');
+        document.getElementById('sourcePanelTitle').textContent = t('sourceTitle');
+        clearTextBtn.textContent = t('clearText');
+        document.getElementById('autoClozeLabel').textContent = t('autoCloze');
+        document.getElementById('manualClozeLabel').textContent = t('manualCloze');
+        resetClozeBtn.textContent = t('resetCloze');
+        sourceTextarea.placeholder = t('textareaPlaceholder');
+        document.getElementById('helperTip').innerHTML = t('helperTip');
+        document.getElementById('quizPanelTitle').textContent = t('quizTitle');
+        resetQuizBtn.textContent = t('resetQuiz');
+        document.getElementById('footerTip').textContent = t('footerTip');
+        document.getElementById('retryWrongLabel').textContent = t('retryWrong');
+        document.getElementById('gradeBtnLabel').textContent = t('gradeBtn');
+        document.getElementById('renameModalTitle').textContent = t('renameModalTitle');
+        renameModalInput.placeholder = t('renameModalPlaceholder');
+        renameCancelBtn.textContent = t('cancel');
+        renameConfirmBtn.textContent = t('saveName');
+
+        startTourBtn.title = t('titleStartTour');
+        shareLinkBtn.title = t('titleShareLink');
+        themeToggleBtn.title = t('titleThemeToggle');
+        themeToggleBtn.setAttribute('aria-label', t('titleThemeToggle'));
+        reciteToggleBtn.title = t('titleReciteToggle');
+
+        if (save) {
+          try {
+            localStorage.setItem(STORAGE_LANG_KEY, lang);
+          } catch (e) {}
+        }
+        renderQuiz();
+        if (isGraded) {
+          updateGradedBanner();
+        }
+        if (isTourOpen) {
+          renderTourStep();
+        }
+      }
+      let userAnswers = {};
+      let peekedIndices = new Set();
+      let peekLevels = {};
+      let lockedCorrectIndices = new Set();
+      let lockedHintPassIndices = new Set();
+      let isGraded = false;
+      let isReciting = false;
+      let toastTimer = null;
+
+      function bytesToBase64Url(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function base64UrlToBytes(str) {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function encodeSharePayload(payloadObj) {
+        const json = JSON.stringify(payloadObj);
+        if (typeof LZString !== 'undefined' && LZString.compressToEncodedURIComponent) {
+          try {
+            return 'lz.' + LZString.compressToEncodedURIComponent(json);
+          } catch (e) {}
+        }
+        const rawBytes = new TextEncoder().encode(json);
+        if (typeof CompressionStream !== 'undefined') {
+          try {
+            const cs = new CompressionStream('deflate-raw');
+            const writer = cs.writable.getWriter();
+            writer.write(rawBytes);
+            writer.close();
+            const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+            return 'z1.' + bytesToBase64Url(compressed);
+          } catch (e) {}
+        }
+        return 'u1.' + bytesToBase64Url(rawBytes);
+      }
+
+      async function decodeSharePayload(encoded) {
+        if (!encoded || typeof encoded !== 'string') return null;
+        try {
+          if (encoded.startsWith('lz.') && typeof LZString !== 'undefined' && LZString.decompressFromEncodedURIComponent) {
+            const json = LZString.decompressFromEncodedURIComponent(encoded.slice(3));
+            if (json) return JSON.parse(json);
+          }
+          if (encoded.startsWith('z1.') && typeof DecompressionStream !== 'undefined') {
+            const bytes = base64UrlToBytes(encoded.slice(3));
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(bytes);
+            writer.close();
+            const decompressed = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+            return JSON.parse(new TextDecoder().decode(decompressed));
+          }
+          if (encoded.startsWith('u1.')) {
+            const bytes = base64UrlToBytes(encoded.slice(3));
+            return JSON.parse(new TextDecoder().decode(bytes));
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      async function copyShareLink() {
+        const rawText = sourceTextarea.value;
+        if (!rawText.trim()) {
+          showToast(t('toastShareEmpty'));
+          return;
+        }
+        const active = decks.find((d) => d.id === activeDeckId);
+        const title = active ? active.title : t('defaultSharedTitle');
+        const encoded = await encodeSharePayload({ t: title, x: rawText });
+
+        let shareUrl = '';
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('data', encoded);
+          shareUrl = url.toString();
+        } catch (e) {
+          const base = window.location.href.split('?')[0].split('#')[0];
+          shareUrl = `${base}?data=${encoded}`;
+        }
+
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            copied = true;
+          } catch (e) {}
+        }
+        if (!copied) {
+          copied = fallbackCopyText(shareUrl);
+        }
+
+        if (copied) {
+          showToast(t('toastShareCopied'));
+        } else {
+          showToast(t('toastShareFallback'));
+          try {
+            window.history.replaceState({}, '', shareUrl);
+          } catch (e) {}
+        }
+      }
+
+      function generateDeckId() {
+        return 'deck_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function formatFirstCharHint(answer) {
+        const chars = Array.from(answer.trim());
+        if (chars.length <= 1) return chars[0] || '';
+        return chars[0] + '__';
+      }
+
+      function saveDecksToStorage() {
+        const active = decks.find((d) => d.id === activeDeckId);
+        if (active) {
+          active.text = sourceTextarea.value;
+          active.userAnswers = { ...userAnswers };
+          active.peekedIndices = Array.from(peekedIndices);
+          active.lockedCorrectIndices = Array.from(lockedCorrectIndices);
+          active.lockedHintPassIndices = Array.from(lockedHintPassIndices);
+          active.isGraded = isGraded;
+          active.updatedAt = Date.now();
+        }
+        try {
+          localStorage.setItem(
+            STORAGE_DECKS_KEY,
+            JSON.stringify({ activeDeckId, decks })
+          );
+        } catch (e) {}
+      }
+
+      function renderDeckTabs() {
+        deckTabsEl.innerHTML = '';
+        decks.forEach((deck) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'deck-tab' + (deck.id === activeDeckId ? ' active' : '');
+          btn.title = deck.title;
+          const span = document.createElement('span');
+          span.className = 'deck-tab-title';
+          span.textContent = deck.title;
+          btn.appendChild(span);
+          btn.addEventListener('click', () => {
+            if (deck.id !== activeDeckId) {
+              switchDeck(deck.id);
+            }
+          });
+          deckTabsEl.appendChild(btn);
+        });
+      }
+
+      function switchDeck(deckId) {
+        saveDecksToStorage();
+        const target = decks.find((d) => d.id === deckId);
+        if (!target) return;
+        activeDeckId = target.id;
+        sourceTextarea.value = target.text || '';
+        userAnswers = { ...(target.userAnswers || {}) };
+        peekedIndices = new Set(target.peekedIndices || []);
+        peekLevels = {};
+        lockedCorrectIndices = new Set(target.lockedCorrectIndices || []);
+        lockedHintPassIndices = new Set(target.lockedHintPassIndices || []);
+        isGraded = Boolean(target.isGraded);
+        renderDeckTabs();
+        renderQuiz();
+        if (isGraded) {
+          updateGradedBanner();
+        } else {
+          hideScoreBanner();
+        }
+        saveDecksToStorage();
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      /* 浅色 / 深色护眼模式切换（按钮显示当前页面主题状态） */
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        themeLabel.textContent = isDark ? t('themeDark') : t('themeLight');
+        themeIcon.innerHTML = isDark
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>';
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      }
+
+      function initTheme() {
+        let savedTheme = 'light';
+        try {
+          savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'light';
+        } catch (e) {}
+        applyTheme(savedTheme);
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      /* 开始背诵（隐藏原文）切换 */
+      function setRecitingMode(active, silent = false) {
+        isReciting = Boolean(active);
+        workspace.classList.toggle('is-reciting', isReciting);
+        reciteLabel.textContent = isReciting ? t('reciteExit') : t('reciteStart');
+        if (isReciting) {
+          const firstEditable = quizContent.querySelector('.cloze-input:not(:disabled)');
+          if (firstEditable) firstEditable.focus();
+          if (!silent) showToast(t('toastReciteOn'));
+        } else if (!silent) {
+          showToast(t('toastReciteOff'));
+        }
+      }
+
+      reciteToggleBtn.addEventListener('click', () => {
+        if (!isReciting && !sourceTextarea.value.trim()) {
+          showToast(t('toastNeedSourceFirst'));
+          return;
+        }
+        setRecitingMode(!isReciting);
+      });
+
+      /* 解析文本中的 {{答案}} 片段 */
+      function parseSegments(rawText) {
+        const regex = /\{\{([^{}]+?)\}\}/g;
+        const segments = [];
+        let lastIndex = 0;
+        let blankIdx = 0;
+        let match;
+
+        while ((match = regex.exec(rawText)) !== null) {
+          if (match.index > lastIndex) {
+            segments.push({ type: 'text', value: rawText.slice(lastIndex, match.index) });
+          }
+          const answer = match[1].trim();
+          if (answer.length > 0) {
+            segments.push({ type: 'blank', index: blankIdx++, answer });
+          } else {
+            segments.push({ type: 'text', value: match[0] });
+          }
+          lastIndex = regex.lastIndex;
+        }
+        if (lastIndex < rawText.length) {
+          segments.push({ type: 'text', value: rawText.slice(lastIndex) });
+        }
+        return segments;
+      }
+
+      /* 估算输入框宽度 */
+      function calcInputWidth(answer) {
+        let visualLen = 0;
+        for (const ch of answer) {
+          visualLen += ch.charCodeAt(0) > 255 ? 2 : 1.05;
+        }
+        return Math.max(76, Math.min(280, Math.round(visualLen * 9.5 + 26)));
+      }
+
+      /* 渲染右侧填空练习区 */
+      function renderQuiz() {
+        const rawText = sourceTextarea.value;
+        charCountEl.textContent = `${rawText.replace(/\{\{|\}\}/g, '').length} ${t('charUnit')}`;
+
+        saveDecksToStorage();
+
+        const segments = parseSegments(rawText);
+        const blanks = segments.filter((s) => s.type === 'blank');
+        blankCountEl.textContent = blanks.length;
+
+        quizContent.innerHTML = '';
+
+        if (!rawText.trim()) {
+          quizContent.innerHTML =
+            '<div class="quiz-empty">' +
+            '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
+            `<div>${t('quizEmpty')}</div>` +
+            '</div>';
+          hideScoreBanner();
+          return;
+        }
+
+        if (blanks.length === 0) {
+          const preview = document.createElement('div');
+          preview.textContent = rawText;
+          quizContent.appendChild(preview);
+
+          const tip = document.createElement('div');
+          tip.style.marginTop = '14px';
+          tip.style.fontSize = '0.84rem';
+          tip.style.color = 'var(--text-muted)';
+          tip.textContent = t('noClozeTip');
+          quizContent.appendChild(tip);
+          hideScoreBanner();
+          return;
+        }
+
+        segments.forEach((seg) => {
+          if (seg.type === 'text') {
+            quizContent.appendChild(document.createTextNode(seg.value));
+            return;
+          }
+
+          const slot = document.createElement('span');
+          slot.className = 'cloze-slot';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'cloze-input';
+          input.dataset.index = String(seg.index);
+          input.dataset.answer = seg.answer;
+          input.placeholder = `(${seg.index + 1})`;
+          input.autocomplete = 'off';
+          input.spellcheck = false;
+          input.style.width = `${calcInputWidth(seg.answer)}px`;
+
+          const isLockedCorrect = lockedCorrectIndices.has(seg.index);
+          const isLockedHint = lockedHintPassIndices.has(seg.index);
+          const isLocked = isLockedCorrect || isLockedHint;
+          const hasPeeked = peekedIndices.has(seg.index);
+          const peekLevel = peekLevels[seg.index] || 0;
+          const savedVal = isLocked ? seg.answer : (userAnswers[seg.index] || '');
+          input.value = savedVal;
+
+          if (isLockedCorrect) {
+            userAnswers[seg.index] = seg.answer;
+            input.disabled = true;
+            input.classList.add('is-correct', 'is-locked');
+            slot.appendChild(input);
+          } else if (isLockedHint) {
+            userAnswers[seg.index] = seg.answer;
+            input.disabled = true;
+            input.classList.add('is-hint-pass', 'is-locked');
+            slot.appendChild(input);
+            const hintPassTag = document.createElement('span');
+            hintPassTag.className = 'hint-pill';
+            hintPassTag.textContent = t('hintPassTag');
+            slot.appendChild(hintPassTag);
+          } else if (isGraded) {
+            const isCorrect = savedVal.trim() === seg.answer.trim();
+            if (isCorrect && hasPeeked) {
+              input.classList.add('is-hint-pass');
+              slot.appendChild(input);
+              const hintPassTag = document.createElement('span');
+              hintPassTag.className = 'hint-pill';
+              hintPassTag.textContent = t('hintPassTag');
+              slot.appendChild(hintPassTag);
+            } else {
+              input.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+              slot.appendChild(input);
+
+              if (!isCorrect) {
+                const ansTag = document.createElement('span');
+                ansTag.className = 'correct-answer-tag';
+                ansTag.textContent = `✓ ${seg.answer}`;
+                slot.appendChild(ansTag);
+              }
+            }
+          } else {
+            slot.appendChild(input);
+
+            const eyeBtn = document.createElement('button');
+            eyeBtn.type = 'button';
+            eyeBtn.className = 'peek-btn' + (hasPeeked ? ' peeked' : '');
+            const firstHint = formatFirstCharHint(seg.answer);
+            eyeBtn.title = `${t('eyeTitlePrefix')}${firstHint}${t('eyeTitleSuffix')}`;
+            eyeBtn.setAttribute('aria-label', `第 ${seg.index + 1} 空提示`);
+            eyeBtn.innerHTML =
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>' +
+              '<circle cx="12" cy="12" r="3"></circle></svg>';
+
+            const hintSpan = document.createElement('span');
+            hintSpan.className = 'hint-pill';
+            if (peekLevel === 1) {
+              hintSpan.textContent = firstHint;
+            } else if (peekLevel === 2) {
+              hintSpan.textContent = `${t('fullPrefix')}${seg.answer}`;
+            } else {
+              hintSpan.style.display = 'none';
+            }
+
+            eyeBtn.addEventListener('click', () => {
+              peekedIndices.add(seg.index);
+              const nextLevel = ((peekLevels[seg.index] || 0) + 1) % 3;
+              peekLevels[seg.index] = nextLevel;
+              eyeBtn.classList.add('peeked');
+              if (nextLevel === 1) {
+                hintSpan.textContent = firstHint;
+                hintSpan.style.display = 'inline-flex';
+              } else if (nextLevel === 2) {
+                hintSpan.textContent = `${t('fullPrefix')}${seg.answer}`;
+                hintSpan.style.display = 'inline-flex';
+              } else {
+                hintSpan.style.display = 'none';
+              }
+              saveDecksToStorage();
+            });
+
+            slot.appendChild(eyeBtn);
+            slot.appendChild(hintSpan);
+          }
+
+          input.addEventListener('input', (e) => {
+            userAnswers[seg.index] = e.target.value;
+            if (isGraded) {
+              isGraded = false;
+              hideScoreBanner();
+              input.classList.remove('is-correct', 'is-hint-pass', 'is-wrong');
+              const tag = slot.querySelector('.correct-answer-tag, .hint-pill');
+              if (tag) tag.remove();
+            }
+            saveDecksToStorage();
+          });
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const editableInputs = Array.from(quizContent.querySelectorAll('.cloze-input:not(:disabled)'));
+              const pos = editableInputs.indexOf(input);
+              if (pos >= 0 && pos < editableInputs.length - 1) {
+                editableInputs[pos + 1].focus();
+              } else {
+                gradeQuiz();
+              }
+            }
+          });
+
+          quizContent.appendChild(slot);
+        });
+      }
+
+      function hideScoreBanner() {
+        scoreBanner.classList.remove('visible', 'all-pass');
+        retryWrongBtn.style.display = 'none';
+      }
+
+      function updateGradedBanner() {
+        const inputs = Array.from(quizContent.querySelectorAll('.cloze-input'));
+        if (inputs.length === 0) return;
+        let pureCorrect = 0;
+        let hintPass = 0;
+        inputs.forEach((inp) => {
+          const idx = Number(inp.dataset.index);
+          const ans = (inp.dataset.answer || '').trim();
+          const val = (userAnswers[idx] || '').trim();
+          if (val === ans) {
+            if (peekedIndices.has(idx) || lockedHintPassIndices.has(idx)) {
+              hintPass++;
+            } else {
+              pureCorrect++;
+            }
+          }
+        });
+        const totalPass = pureCorrect + hintPass;
+        const total = inputs.length;
+        const rate = Math.round((totalPass / total) * 100);
+        scoreBanner.classList.add('visible');
+        if (totalPass === total) {
+          scoreBanner.classList.add('all-pass');
+          retryWrongBtn.style.display = 'none';
+          scoreText.textContent = hintPass > 0
+            ? t('bannerAllPassWithHint', { pure: pureCorrect, hint: hintPass })
+            : t('bannerAllPass', { total });
+          scoreDetail.textContent = t('bannerRate100');
+        } else {
+          scoreBanner.classList.remove('all-pass');
+          retryWrongBtn.style.display = 'inline-flex';
+          scoreText.textContent = hintPass > 0
+            ? t('bannerPartialWithHint', { pure: pureCorrect, hint: hintPass, total })
+            : t('bannerPartial', { pure: pureCorrect, total });
+          scoreDetail.textContent = t('bannerRatePartial', { rate });
+        }
+      }
+
+      /* 提交批改 */
+      function gradeQuiz() {
+        const inputs = Array.from(quizContent.querySelectorAll('.cloze-input'));
+        if (inputs.length === 0) {
+          showToast(t('toastNoGradeItems'));
+          return;
+        }
+
+        inputs.forEach((inp) => {
+          const idx = Number(inp.dataset.index);
+          userAnswers[idx] = inp.value;
+        });
+
+        isGraded = true;
+        if (isReciting) {
+          setRecitingMode(false, true);
+        }
+        renderQuiz();
+        updateGradedBanner();
+        saveDecksToStorage();
+
+        const total = inputs.length;
+        const passCount = inputs.filter((inp) => {
+          const idx = Number(inp.dataset.index);
+          return (userAnswers[idx] || '').trim() === (inp.dataset.answer || '').trim();
+        }).length;
+        if (passCount === total) {
+          showToast(t('toastAllPass'));
+        } else {
+          showToast(t('toastGradePartial', { pass: passCount, total }));
+        }
+      }
+
+      /* 仅重练错题：锁死已填对或提示通过的空，只清空填错或未填的空 */
+      function retryWrongOnly() {
+        const inputs = Array.from(quizContent.querySelectorAll('.cloze-input'));
+        if (inputs.length === 0) return;
+
+        let wrongCount = 0;
+        const nextLockedCorrect = new Set();
+        const nextLockedHint = new Set();
+
+        inputs.forEach((inp) => {
+          const idx = Number(inp.dataset.index);
+          const ans = (inp.dataset.answer || '').trim();
+          const val = (userAnswers[idx] || '').trim();
+          if (val === ans) {
+            userAnswers[idx] = ans;
+            if (peekedIndices.has(idx) || lockedHintPassIndices.has(idx)) {
+              nextLockedHint.add(idx);
+            } else {
+              nextLockedCorrect.add(idx);
+            }
+          } else {
+            userAnswers[idx] = '';
+            peekedIndices.delete(idx);
+            delete peekLevels[idx];
+            wrongCount++;
+          }
+        });
+
+        lockedCorrectIndices = nextLockedCorrect;
+        lockedHintPassIndices = nextLockedHint;
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+        saveDecksToStorage();
+
+        const firstWrong = quizContent.querySelector('.cloze-input:not(:disabled)');
+        if (firstWrong) firstWrong.focus();
+        showToast(t('toastRetryWrong', { locked: nextLockedCorrect.size + nextLockedHint.size, wrong: wrongCount }));
+      }
+
+      /* 自动挖空关键词（智能识别概念、引号/书名号词、数字年份、专业英文词等） */
+      function autoCloze() {
+        const raw = sourceTextarea.value;
+        if (!raw.trim()) {
+          showToast(t('toastAutoClozeEmpty'));
+          return;
+        }
+
+        // 先还原已有 {{}}，避免重复套娃
+        const cleanText = raw.replace(/\{\{([^{}]+?)\}\}/g, '$1');
+        const lines = cleanText.split('\n');
+        let addedCount = 0;
+
+        const stopWords = new Set([
+          '我们', '你们', '他们', '它们', '这个', '那个', '这些', '那些',
+          '因为', '所以', '但是', '而且', '如果', '虽然', '可以', '需要',
+          '进行', '具有', '包括', '通过', '以及', '其中', '同时', '因此',
+          '主要', '重要', '一般', '通常', '例如', '比如', '首先', '其次',
+          '最后', '之一', '一种', '方面', '问题', '情况', '过程', '阶段',
+          '特点', '作用', '意义', '内容', '方式', '方法', '条件', '结果'
+        ]);
+
+        const processedLines = lines.map((line) => {
+          if (!line.trim()) return line;
+
+          // 收集候选区间 [start, end)
+          const ranges = [];
+          const addRange = (start, end) => {
+            if (end - start < 2) return;
+            for (const r of ranges) {
+              if (!(end <= r.start || start >= r.end)) return; // 避免重叠
+            }
+            ranges.push({ start, end });
+          };
+
+          // 1. 引号或书名号内关键短语「...」、“...”、《...》
+          const quoteRe = /[「“《]([^」”》\n]{2,14})[」”》]/g;
+          let m;
+          while ((m = quoteRe.exec(line)) !== null) {
+            addRange(m.index + 1, m.index + 1 + m[1].length);
+          }
+
+          // 2. 常见定义句式：“是/为/指/称为 + 核心词”
+          const defRe = /(?:是指|定义为|称为|属于|包括|分为|遵循|进入)([^\n，。；：、“”「」]{2,12})/g;
+          while ((m = defRe.exec(line)) !== null) {
+            const candidate = m[1].trim();
+            if (!stopWords.has(candidate) && candidate.length >= 2) {
+              const offset = line.indexOf(candidate, m.index);
+              if (offset !== -1) addRange(offset, offset + candidate.length);
+            }
+          }
+
+          // 3. 英文专业术语或缩写（如 TCP, SYN_SENT, HTTP）
+          const engRe = /\b[A-Za-z][A-Za-z0-9_/-]{1,18}\b/g;
+          while ((m = engRe.exec(line)) !== null) {
+            if (m[0].length >= 2) {
+              addRange(m.index, m.index + m[0].length);
+            }
+          }
+
+          // 4. 年份、百分比与关键数值
+          const numRe = /\b\d+(?:\.\d+)?%?(?=\s*(?:年|月|日|小时|分钟|世纪|%|倍|次|个|层|步))|\b(?:19|20)\d{2}\b/g;
+          while ((m = numRe.exec(line)) !== null) {
+            addRange(m.index, m.index + m[0].length);
+          }
+
+          // 5. 若该行较长但尚未提取到关键词，提取中段 2-4 字名词性词块兜底
+          if (ranges.length === 0 && line.trim().length >= 12) {
+            const fallbackRe = /[\u4e00-\u9fa5]{2,5}(?=[，。；：、]|的)/g;
+            while ((m = fallbackRe.exec(line)) !== null) {
+              if (!stopWords.has(m[0])) {
+                addRange(m.index, m.index + m[0].length);
+                if (ranges.length >= 2) break;
+              }
+            }
+          }
+
+          // 控制单行挖空密度，避免整行全被挖空
+          ranges.sort((a, b) => a.start - b.start);
+          const limited = ranges.slice(0, 4);
+          if (limited.length === 0) return line;
+
+          let out = '';
+          let cursor = 0;
+          limited.forEach((r) => {
+            out += line.slice(cursor, r.start) + '{{' + line.slice(r.start, r.end) + '}}';
+            cursor = r.end;
+            addedCount++;
+          });
+          out += line.slice(cursor);
+          return out;
+        });
+
+        if (addedCount === 0) {
+          showToast(t('toastAutoClozeNone'));
+          return;
+        }
+
+        sourceTextarea.value = processedLines.join('\n');
+        userAnswers = {};
+        peekedIndices.clear();
+        peekLevels = {};
+        lockedCorrectIndices.clear();
+        lockedHintPassIndices.clear();
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+        showToast(t('toastAutoClozeDone', { count: addedCount }));
+      }
+
+      /* 自定义选中文字挖空 */
+      function manualClozeSelection() {
+        const start = sourceTextarea.selectionStart;
+        const end = sourceTextarea.selectionEnd;
+
+        if (start === end) {
+          showToast(t('toastSelectFirst'));
+          sourceTextarea.focus();
+          return;
+        }
+
+        const text = sourceTextarea.value;
+        const selected = text.slice(start, end);
+
+        if (!selected.trim()) {
+          showToast(t('toastSelectEmpty'));
+          return;
+        }
+
+        if (selected.includes('\n')) {
+          showToast(t('toastSelectMultiline'));
+          return;
+        }
+
+        // 如果选中的恰好是被 {{}} 包裹的内容，则取消挖空
+        if (selected.startsWith('{{') && selected.endsWith('}}')) {
+          const inner = selected.slice(2, -2);
+          sourceTextarea.value = text.slice(0, start) + inner + text.slice(end);
+          userAnswers = {};
+          isGraded = false;
+          hideScoreBanner();
+          renderQuiz();
+          showToast(t('toastUncloakedOne'));
+          return;
+        }
+
+        if (selected.includes('{{') || selected.includes('}}')) {
+          showToast(t('toastSelectCross'));
+          return;
+        }
+
+        const wrapped = `{{${selected}}}`;
+        sourceTextarea.value = text.slice(0, start) + wrapped + text.slice(end);
+        sourceTextarea.focus();
+        sourceTextarea.setSelectionRange(start + wrapped.length, start + wrapped.length);
+
+        userAnswers = {};
+        lockedCorrectIndices.clear();
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+        showToast(t('toastCloakedOne', { text: selected }));
+      }
+
+      /* 还原所有挖空 */
+      function resetAllCloze() {
+        const raw = sourceTextarea.value;
+        if (!raw.includes('{{')) {
+          showToast(t('toastNoClozeToReset'));
+          return;
+        }
+        sourceTextarea.value = raw.replace(/\{\{([^{}]+?)\}\}/g, '$1');
+        userAnswers = {};
+        lockedCorrectIndices.clear();
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+        showToast(t('toastResetClozeDone'));
+      }
+
+      /* 清空重填默写区 */
+      function resetQuizInputs() {
+        userAnswers = {};
+        peekedIndices.clear();
+        peekLevels = {};
+        lockedCorrectIndices.clear();
+        lockedHintPassIndices.clear();
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+        saveDecksToStorage();
+        const firstInput = quizContent.querySelector('.cloze-input');
+        if (firstInput) firstInput.focus();
+        showToast(t('toastResetQuizDone'));
+      }
+
+      /* 事件绑定 */
+      sourceTextarea.addEventListener('input', () => {
+        peekedIndices.clear();
+        peekLevels = {};
+        lockedCorrectIndices.clear();
+        lockedHintPassIndices.clear();
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+      });
+
+      autoClozeBtn.addEventListener('click', autoCloze);
+      manualClozeBtn.addEventListener('click', manualClozeSelection);
+      resetClozeBtn.addEventListener('click', resetAllCloze);
+      clearTextBtn.addEventListener('click', () => {
+        sourceTextarea.value = '';
+        userAnswers = {};
+        lockedCorrectIndices.clear();
+        isGraded = false;
+        hideScoreBanner();
+        renderQuiz();
+        sourceTextarea.focus();
+      });
+
+      /* 逐步引导式新手教程逻辑 */
+      function clearTourHighlight() {
+        if (currentTourTarget) {
+          currentTourTarget.classList.remove('tour-highlight');
+          currentTourTarget = null;
+        }
+      }
+
+      function positionTourPopover(targetEl) {
+        if (!targetEl) return;
+        const rect = targetEl.getBoundingClientRect();
+        const popW = Math.min(360, window.innerWidth - 24);
+        const popH = tourPopover.offsetHeight || 190;
+        let top = rect.bottom + 12;
+        if (top + popH > window.innerHeight - 12) {
+          top = Math.max(12, rect.top - popH - 12);
+        }
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 12) {
+          left = Math.max(12, window.innerWidth - popW - 12);
+        }
+        if (left < 12) left = 12;
+        tourPopover.style.top = `${Math.round(top)}px`;
+        tourPopover.style.left = `${Math.round(left)}px`;
+      }
+
+      function renderTourStep() {
+        const steps = t('tourSteps');
+        if (!Array.isArray(steps) || steps.length === 0) return;
+        if (tourIndex < 0) tourIndex = 0;
+        if (tourIndex >= steps.length) tourIndex = steps.length - 1;
+
+        const step = steps[tourIndex];
+        clearTourHighlight();
+        const targetEl = document.getElementById(step.target);
+        if (targetEl) {
+          currentTourTarget = targetEl;
+          targetEl.classList.add('tour-highlight');
+          try {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } catch (e) {}
+        }
+
+        tourStepBadge.textContent = `${tourIndex + 1} / ${steps.length}`;
+        tourTitle.textContent = step.title;
+        tourDesc.textContent = step.desc;
+        tourSkipBtn.textContent = t('tourSkip');
+        tourPrevBtn.textContent = t('tourPrev');
+        tourPrevBtn.style.visibility = tourIndex === 0 ? 'hidden' : 'visible';
+        tourNextBtn.textContent = tourIndex === steps.length - 1 ? t('tourFinish') : t('tourNext');
+
+        if (targetEl) {
+          positionTourPopover(targetEl);
+        }
+      }
+
+      function openTour(startAt = 0) {
+        if (isReciting) {
+          setRecitingMode(false, true);
+        }
+        tourIndex = startAt;
+        isTourOpen = true;
+        tourOverlay.classList.add('open');
+        tourPopover.classList.add('open');
+        renderTourStep();
+      }
+
+      function closeTour() {
+        isTourOpen = false;
+        clearTourHighlight();
+        tourOverlay.classList.remove('open');
+        tourPopover.classList.remove('open');
+        try {
+          localStorage.removeItem(STORAGE_TOUR_KEY);
+        } catch (e) {}
+      }
+
+      startTourBtn.addEventListener('click', () => openTour(0));
+      tourSkipBtn.addEventListener('click', closeTour);
+      tourOverlay.addEventListener('click', closeTour);
+      tourPrevBtn.addEventListener('click', () => {
+        if (tourIndex > 0) {
+          tourIndex--;
+          renderTourStep();
+        }
+      });
+      tourNextBtn.addEventListener('click', () => {
+        const steps = t('tourSteps');
+        if (tourIndex < steps.length - 1) {
+          tourIndex++;
+          renderTourStep();
+        } else {
+          closeTour();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (isTourOpen && currentTourTarget) {
+          positionTourPopover(currentTourTarget);
+        }
+      });
+
+      retryWrongBtn.addEventListener('click', retryWrongOnly);
+      gradeBtn.addEventListener('click', gradeQuiz);
+      resetQuizBtn.addEventListener('click', resetQuizInputs);
+
+      /* 语言切换下拉事件 */
+      langToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = langMenu.classList.toggle('open');
+        langToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      langMenu.querySelectorAll('.lang-option').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const lang = btn.dataset.lang;
+          langMenu.classList.remove('open');
+          langToggleBtn.setAttribute('aria-expanded', 'false');
+          if (lang === 'auto') {
+            try {
+              localStorage.removeItem(STORAGE_LANG_KEY);
+            } catch (e) {}
+            const geo = await detectGeoLanguage();
+            applyLanguage(geo.lang, false);
+            showToast(t('toastAutoLangDone', { lang: t('langName') }));
+            return;
+          }
+          applyLanguage(lang, false);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!langDropdown.contains(e.target)) {
+          langMenu.classList.remove('open');
+          langToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      /* 卡片管理事件 */
+      shareLinkBtn.addEventListener('click', copyShareLink);
+
+      newCardBtn.addEventListener('click', () => {
+        saveDecksToStorage();
+        const newDeck = {
+          id: generateDeckId(),
+          title: `${t('newDeckPrefix')}${decks.length + 1}`,
+          text: '',
+          userAnswers: {},
+          peekedIndices: [],
+          lockedCorrectIndices: [],
+          lockedHintPassIndices: [],
+          isGraded: false,
+          updatedAt: Date.now()
+        };
+        decks.push(newDeck);
+        switchDeck(newDeck.id);
+        if (isReciting) setRecitingMode(false, true);
+        sourceTextarea.focus();
+        showToast(t('toastNewDeck', { title: newDeck.title }));
+      });
+
+      function openRenameModal() {
+        const active = decks.find((d) => d.id === activeDeckId);
+        if (!active) return;
+        renameModalInput.value = active.title;
+        renameModal.classList.add('open');
+        renameModalInput.focus();
+        renameModalInput.select();
+      }
+
+      function closeRenameModal() {
+        renameModal.classList.remove('open');
+      }
+
+      function confirmRename() {
+        const newTitle = renameModalInput.value.trim();
+        if (!newTitle) {
+          showToast(t('toastRenameEmpty'));
+          return;
+        }
+        const active = decks.find((d) => d.id === activeDeckId);
+        if (active) {
+          active.title = newTitle;
+          renderDeckTabs();
+          saveDecksToStorage();
+          showToast(t('toastRenameDone', { title: newTitle }));
+        }
+        closeRenameModal();
+      }
+
+      renameCardBtn.addEventListener('click', openRenameModal);
+      renameCancelBtn.addEventListener('click', closeRenameModal);
+      renameConfirmBtn.addEventListener('click', confirmRename);
+      renameModalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmRename();
+        } else if (e.key === 'Escape') {
+          closeRenameModal();
+        }
+      });
+      renameModal.addEventListener('click', (e) => {
+        if (e.target === renameModal) closeRenameModal();
+      });
+
+      deleteCardBtn.addEventListener('click', () => {
+        if (decks.length <= 1) {
+          const only = decks[0];
+          only.title = t('lastDeckTitle');
+          only.text = '';
+          sourceTextarea.value = '';
+          userAnswers = {};
+          peekedIndices.clear();
+          peekLevels = {};
+          lockedCorrectIndices.clear();
+          lockedHintPassIndices.clear();
+          isGraded = false;
+          hideScoreBanner();
+          renderDeckTabs();
+          renderQuiz();
+          saveDecksToStorage();
+          showToast(t('toastClearedLastDeck'));
+          return;
+        }
+        const idx = decks.findIndex((d) => d.id === activeDeckId);
+        const removedTitle = decks[idx]?.title || '';
+        decks.splice(idx, 1);
+        const nextDeck = decks[Math.max(0, idx - 1)];
+        activeDeckId = '';
+        switchDeck(nextDeck.id);
+        showToast(t('toastDeletedDeck', { title: removedTitle }));
+      });
+
+      function mapCountryToLang(countryCode) {
+        const code = String(countryCode || '').toUpperCase();
+        if (code === 'TW' || code === 'HK' || code === 'MO') return 'zh-TW';
+        if (code === 'CN') return 'zh-CN';
+        if (code === 'JP') return 'ja';
+        if (code) return 'en';
+        return null;
+      }
+
+      function detectTimezoneLang() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (tz === 'Asia/Tokyo') return 'ja';
+          if (tz === 'Asia/Taipei' || tz === 'Asia/Hong_Kong' || tz === 'Asia/Macau') return 'zh-TW';
+          if (tz === 'Asia/Shanghai' || tz === 'Asia/Chongqing' || tz === 'Asia/Harbin' || tz === 'Asia/Urumqi') return 'zh-CN';
+        } catch (e) {}
+        return null;
+      }
+
+      function detectNavigatorLang() {
+        const tzLang = detectTimezoneLang();
+        if (tzLang) return tzLang;
+        const nav = (navigator.language || 'en').toLowerCase();
+        if (nav.startsWith('zh-tw') || nav.startsWith('zh-hk') || nav.startsWith('zh-mo') || nav.includes('hant')) {
+          return 'zh-TW';
+        }
+        if (nav.startsWith('zh')) return 'zh-CN';
+        if (nav.startsWith('ja')) return 'ja';
+        return 'en';
+      }
+
+      async function detectGeoLanguage() {
+        const endpoints = [
+          { url: 'https://api.country.is/', pick: (d) => d && d.country },
+          { url: 'https://get.geojs.io/v1/ip/country.json', pick: (d) => d && d.country },
+          { url: 'https://ipwho.is/', pick: (d) => (d && d.success !== false ? d.country_code : null) },
+          { url: 'https://ipapi.co/json/', pick: (d) => d && d.country_code }
+        ];
+
+        return new Promise((resolve) => {
+          let settled = false;
+          let failedCount = 0;
+          const controllers = [];
+
+          const finish = (result) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(overallTimer);
+            controllers.forEach((c) => {
+              try { c.abort(); } catch (e) {}
+            });
+            resolve(result);
+          };
+
+          const overallTimer = setTimeout(() => {
+            finish({ lang: detectNavigatorLang(), code: '', source: 'fallback' });
+          }, 2200);
+
+          endpoints.forEach((ep) => {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (controller) controllers.push(controller);
+            fetch(ep.url, controller ? { signal: controller.signal } : undefined)
+              .then((res) => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+              })
+              .then((data) => {
+                const code = ep.pick(data);
+                const mapped = mapCountryToLang(code);
+                if (mapped && code) {
+                  finish({ lang: mapped, code: String(code).toUpperCase(), source: 'ip' });
+                } else {
+                  throw new Error('Invalid country');
+                }
+              })
+              .catch(() => {
+                failedCount++;
+                if (failedCount >= endpoints.length) {
+                  finish({ lang: detectNavigatorLang(), code: '', source: 'fallback' });
+                }
+              });
+          });
+        });
+      }
+
+      /* 初始化（每次打开均按 IP 匹配语言，仅恢复主题、卡片与进度） */
+      initTheme();
+      try {
+        localStorage.removeItem(STORAGE_LANG_KEY);
+      } catch (e) {}
+
+      let initialLang = detectNavigatorLang();
+
+      let restored = false;
+      try {
+        const savedRaw = localStorage.getItem(STORAGE_DECKS_KEY);
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+            decks = parsed.decks;
+            activeDeckId = parsed.activeDeckId || decks[0].id;
+            restored = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!restored) {
+        let legacyText = '';
+        try {
+          const cached = localStorage.getItem(STORAGE_TEXT_KEY);
+          if (cached && cached.trim()) legacyText = cached;
+        } catch (e) {}
+        decks = [
+          {
+            id: generateDeckId(),
+            title: I18N[initialLang].lastDeckTitle,
+            text: legacyText,
+            userAnswers: {},
+            peekedIndices: [],
+            lockedCorrectIndices: [],
+            lockedHintPassIndices: [],
+            isGraded: false,
+            updatedAt: Date.now()
+          }
+        ];
+        activeDeckId = decks[0].id;
+      }
+
+      const initialDeck = decks.find((d) => d.id === activeDeckId) || decks[0];
+      activeDeckId = initialDeck.id;
+      sourceTextarea.value = initialDeck.text || '';
+      userAnswers = { ...(initialDeck.userAnswers || {}) };
+      peekedIndices = new Set(initialDeck.peekedIndices || []);
+      lockedCorrectIndices = new Set(initialDeck.lockedCorrectIndices || []);
+      lockedHintPassIndices = new Set(initialDeck.lockedHintPassIndices || []);
+      isGraded = Boolean(initialDeck.isGraded);
+      renderDeckTabs();
+      applyLanguage(initialLang, false);
+      if (isGraded) {
+        updateGradedBanner();
+      }
+
+      try {
+        localStorage.removeItem(STORAGE_TOUR_KEY);
+      } catch (e) {}
+
+      /* 开场动画播放期间并行检索 IP 并匹配语言 */
+      (async function runIntroAndGeo() {
+        const hasSharedParam = (() => {
+          try {
+            return Boolean(new URLSearchParams(window.location.search).get('data'));
+          } catch (e) {
+            return false;
+          }
+        })();
+
+        const BRAND_TEXT = 'Memorize-it-Easy';
+        const chars = Array.from(BRAND_TEXT);
+        chars.forEach((ch, idx) => {
+          const span = document.createElement('span');
+          span.className = 'glass-char';
+          span.textContent = ch;
+          const rotDir = idx % 2 === 0 ? 1 : -1;
+          span.style.setProperty('--start-rot', `${rotDir * (6 + (idx % 5) * 2)}deg`);
+          span.style.setProperty('--impact-rot', `${-rotDir * (4 + (idx % 3) * 2)}deg`);
+          span.style.setProperty('--bounce-rot', `${rotDir * 3}deg`);
+          span.style.animationDelay = `${idx * 65}ms`;
+          introTitleStage.appendChild(span);
+        });
+
+        const totalAnimMs = (chars.length - 1) * 65 + 1180;
+        const animWait = new Promise((resolve) => setTimeout(resolve, totalAnimMs));
+        const ipWait = detectGeoLanguage();
+
+        const [, geo] = await Promise.all([animWait, ipWait]);
+        if (geo && geo.lang && geo.lang !== currentLang) {
+          applyLanguage(geo.lang, false);
+          if (!restored && decks[0]) {
+            decks[0].title = t('lastDeckTitle');
+            renderDeckTabs();
+            saveDecksToStorage();
+          }
+        }
+
+        introSub.classList.add('ready');
+        introStartBtn.classList.add('ready');
+
+        let introDismissed = false;
+        function dismissIntro() {
+          if (introDismissed) return;
+          introDismissed = true;
+          document.removeEventListener('keydown', onIntroKeydown);
+          introSplash.classList.add('hidden');
+          setTimeout(() => {
+            introSplash.style.display = 'none';
+            if (!hasSharedParam) {
+              openTour(0);
+            }
+          }, 420);
+        }
+
+        function onIntroKeydown(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            dismissIntro();
+          }
+        }
+
+        introStartBtn.addEventListener('click', dismissIntro);
+        document.addEventListener('keydown', onIntroKeydown);
+      })();
+
+      /* 检查 URL 中是否携带分享题单 ?data=xxx */
+      (async function importSharedFromUrl() {
+        let dataParam = null;
+        try {
+          dataParam = new URLSearchParams(window.location.search).get('data');
+        } catch (e) {}
+        if (!dataParam) return;
+
+        const payload = await decodeSharePayload(dataParam);
+        if (!payload || typeof payload.x !== 'string' || !payload.x.trim()) {
+          showToast(t('toastShareInvalid'));
+          return;
+        }
+
+        const sharedTitle = (payload.t && String(payload.t).trim()) || t('defaultRoommateTitle');
+        const existing = decks.find((d) => d.text === payload.x && d.title === sharedTitle);
+        if (existing) {
+          switchDeck(existing.id);
+        } else {
+          const sharedDeck = {
+            id: generateDeckId(),
+            title: sharedTitle,
+            text: payload.x,
+            userAnswers: {},
+            peekedIndices: [],
+            lockedCorrectIndices: [],
+            lockedHintPassIndices: [],
+            isGraded: false,
+            updatedAt: Date.now()
+          };
+          decks.unshift(sharedDeck);
+          switchDeck(sharedDeck.id);
+        }
+
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('data');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch (e) {}
+
+        showToast(t('toastShareImported', { title: sharedTitle }));
+      })();
+    })();
+  </script>
+</body>
+</html>
